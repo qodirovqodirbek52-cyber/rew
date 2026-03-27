@@ -12,7 +12,7 @@ const gameArea = document.getElementById("gameArea");
 const startBtn = document.getElementById("startBtn");
 const controls = document.getElementById("controls");
 
-// 🔊 AUDIO CONTEXT (100% WORKS)
+// AUDIO CONTEXT
 let audioCtx;
 
 // CLICK SOUND
@@ -46,9 +46,8 @@ function playLose() {
   gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
 }
 
-// START
+// START GAME
 function startGame() {
-  // 🔥 MUHIM: USER CLICKDA AUDIO OCHILADI
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
   score = 0;
@@ -57,7 +56,7 @@ function startGame() {
   startLevel();
 }
 
-// LEVEL
+// START LEVEL
 function startLevel() {
   time = 20 - level;
   speed = 1000 - level * 80;
@@ -71,7 +70,7 @@ function startLevel() {
   interval = setInterval(updateGame, 1000);
 }
 
-// LOOP
+// GAME LOOP
 function updateGame() {
   time--;
   timeEl.textContent = time;
@@ -84,7 +83,7 @@ function updateGame() {
   }
 }
 
-// SPAWN
+// SPAWN CIRCLE
 function spawnCircle() {
   const circle = document.createElement("div");
   circle.classList.add("circle");
@@ -134,29 +133,39 @@ function spawnCircle() {
   setTimeout(() => circle.remove(), speed);
 }
 
-// WIN
+// LEVEL WIN
 function levelWin() {
-  if (level >= 10) {
-    controls.innerHTML = "<h2>🏆 Yutding!</h2><button onclick='restartGame()'>Qaytadan</button>";
+  if (score < 5) {
+    // Agar ball < 5 bo‘lsa, restart tugmasi chiqadi
+    controls.innerHTML = `
+      <h2>💀 Siz yetarli ball to‘plamadiz!</h2>
+      <button onclick="restartGame()">🔄 Qaytadan boshlash</button>
+    `;
     return;
   }
 
+  if (level >= 10) {
+    controls.innerHTML = "<h2>🏆 Siz yutdingiz!</h2><button onclick='restartGame()'>Qaytadan</button>";
+    return;
+  }
+
+  // Agar ball >= 5 bo‘lsa, keyingi level tugmasi chiqadi
   controls.innerHTML = `<button onclick="nextLevel()">➡ Keyingi Level</button>`;
 }
 
-// NEXT
+// NEXT LEVEL
 function nextLevel() {
   level++;
   startLevel();
 }
 
-// LOSE
+// GAME OVER
 function gameOver() {
   clearInterval(interval);
 
   controls.innerHTML = `
     <h2>💀 Yutqazding!</h2>
-    <button onclick="restartGame()">🔄 Qaytadan</button>
+    <button onclick="restartGame()">🔄 Qaytadan boshlash</button>
   `;
 }
 
@@ -167,5 +176,5 @@ function restartGame() {
   startLevel();
 }
 
-// START BTN
+// START BUTTON
 startBtn.onclick = startGame;

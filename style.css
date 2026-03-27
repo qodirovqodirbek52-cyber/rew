@@ -1,21 +1,26 @@
+/* BODY */
 body {
   margin: 0;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   text-align: center;
-  background: radial-gradient(circle, #000, #0f2027);
+  background: radial-gradient(circle, #000, #0f2027); /* qora fon */
   color: white;
 }
 
+/* CONTAINER */
 .container {
   padding: 20px;
 }
 
+/* INFO BAR */
 .info {
   display: flex;
   justify-content: space-around;
+  margin: 10px 0;
+  font-size: 18px;
 }
 
-/* BUTTON */
+/* BUTTONS */
 button {
   padding: 12px 25px;
   margin: 10px;
@@ -26,6 +31,12 @@ button {
   font-size: 16px;
   cursor: pointer;
   box-shadow: 0 0 10px #00f2ff;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px #00f2ff;
 }
 
 /* GAME AREA */
@@ -38,9 +49,10 @@ button {
   border-radius: 15px;
   position: relative;
   overflow: hidden;
+  box-shadow: 0 0 20px #00f2ff;
 }
 
-/* CIRCLE */
+/* CIRCLES */
 .circle {
   width: 50px;
   height: 50px;
@@ -49,11 +61,23 @@ button {
   cursor: pointer;
 }
 
-.good { background: #00ff99; }
-.bonus { background: yellow; }
-.bad { background: black; }
+/* TYPES OF CIRCLES */
+.good {
+  background: #00ff99; /* yashil */
+  box-shadow: 0 0 10px #00ff99;
+}
 
-/* POP */
+.bonus {
+  background: yellow; /* sariq bonus */
+  box-shadow: 0 0 10px yellow;
+}
+
+.bad {
+  background: red; /* qora o‘rniga qizil */
+  box-shadow: 0 0 10px darkred;
+}
+
+/* POP ANIMATION */
 @keyframes pop {
   100% { transform: scale(2); opacity: 0; }
 }
