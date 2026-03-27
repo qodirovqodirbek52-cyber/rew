@@ -1,0 +1,171 @@
+let score = 0;
+let level = 1;
+let time = 20;
+let interval;
+let speed = 1000;
+
+// UI
+const scoreEl = document.getElementById("score");
+const levelEl = document.getElementById("level");
+const timeEl = document.getElementById("time");
+const gameArea = document.getElementById("gameArea");
+const startBtn = document.getElementById("startBtn");
+const controls = document.getElementById("controls");
+
+// 🔊 AUDIO CONTEXT (100% WORKS)
+let audioCtx;
+
+// CLICK SOUND
+function playClick() {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "square";
+  osc.frequency.value = 500;
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.2);
+}
+
+// LOSE SOUND
+function playLose() {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.5);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+}
+
+// START
+function startGame() {
+  // 🔥 MUHIM: USER CLICKDA AUDIO OCHILADI
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  score = 0;
+  level = 1;
+  startBtn.style.display = "none";
+  startLevel();
+}
+
+// LEVEL
+function startLevel() {
+  time = 20 - level;
+  speed = 1000 - level * 80;
+
+  scoreEl.textContent = score;
+  levelEl.textContent = level;
+  timeEl.textContent = time;
+
+  controls.innerHTML = "";
+
+  interval = setInterval(updateGame, 1000);
+}
+
+// LOOP
+function updateGame() {
+  time--;
+  timeEl.textContent = time;
+
+  spawnCircle();
+
+  if (time <= 0) {
+    clearInterval(interval);
+    levelWin();
+  }
+}
+
+// SPAWN
+function spawnCircle() {
+  const circle = document.createElement("div");
+  circle.classList.add("circle");
+
+  const rand = Math.random();
+
+  if (rand < 0.5) {
+    circle.classList.add("good");
+    circle.dataset.type = "good";
+  } else if (rand < 0.8) {
+    circle.classList.add("bonus");
+    circle.dataset.type = "bonus";
+  } else {
+    circle.classList.add("bad");
+    circle.dataset.type = "bad";
+  }
+
+  const x = Math.random() * (gameArea.clientWidth - 50);
+  const y = Math.random() * (gameArea.clientHeight - 50);
+
+  circle.style.left = x + "px";
+  circle.style.top = y + "px";
+
+  circle.onclick = () => {
+    circle.classList.add("pop");
+
+    if (circle.dataset.type === "good") {
+      score += 1;
+      playClick();
+    } 
+    else if (circle.dataset.type === "bonus") {
+      score += 2;
+      playClick();
+    } 
+    else {
+      playLose();
+      gameOver();
+    }
+
+    scoreEl.textContent = score;
+
+    setTimeout(() => circle.remove(), 300);
+  };
+
+  gameArea.appendChild(circle);
+
+  setTimeout(() => circle.remove(), speed);
+}
+
+// WIN
+function levelWin() {
+  if (level >= 10) {
+    controls.innerHTML = "<h2>🏆 Yutding!</h2><button onclick='restartGame()'>Qaytadan</button>";
+    return;
+  }
+
+  controls.innerHTML = `<button onclick="nextLevel()">➡ Keyingi Level</button>`;
+}
+
+// NEXT
+function nextLevel() {
+  level++;
+  startLevel();
+}
+
+// LOSE
+function gameOver() {
+  clearInterval(interval);
+
+  controls.innerHTML = `
+    <h2>💀 Yutqazding!</h2>
+    <button onclick="restartGame()">🔄 Qaytadan</button>
+  `;
+}
+
+// RESTART
+function restartGame() {
+  score = 0;
+  level = 1;
+  startLevel();
+}
+
+// START BTN
+startBtn.onclick = startGame;
